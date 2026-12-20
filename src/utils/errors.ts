@@ -44,3 +44,9 @@ export class NotFoundError extends CustomError {
     super('NotFoundError', message, 404);
   }
 }
+
+export class ConflictError extends CustomError {
+  constructor(message: string) {
+    super('ConflictError', message, 409);
+  }
+}

@@ -2,13 +2,25 @@ import { AppDataSource } from '../data-source';
 import { Genre } from '../entities/Genre';
 import type { IGenre } from '../types/genre';
 import type { CreateGenreDto } from '../dto/genre.dto';
-import { NotFoundError } from '../utils/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../utils/errors';
 
 export class GenreService {
   private genreRepository = AppDataSource.getRepository(Genre);
 
   public async create(genreData: CreateGenreDto): Promise<IGenre> {
-    const genre = this.genreRepository.create(genreData);
+    const name = genreData.name.trim();
+    if (!name) {
+      throw new ValidationError('name should not be empty');
+    }
+    // Compared case-insensitively so "jazz" cannot duplicate "Jazz".
+    const existing = await this.genreRepository
+      .createQueryBuilder('genre')
+      .where('LOWER(genre.name) = LOWER(:name)', { name })
+      .getOne();
+    if (existing) {
+      throw new ConflictError(`Genre "${existing.name}" already exists`);
+    }
+    const genre = this.genreRepository.create({ name });
     const savedGenre = await this.genreRepository.save(genre);
 
     return this.getById(savedGenre.id);

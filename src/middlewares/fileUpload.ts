@@ -1,5 +1,6 @@
 import multer from 'multer';
 import type { Request } from 'express';
+import { ValidationError } from '../utils/errors';
 
 const memoryStorage = multer.memoryStorage();
 
@@ -9,7 +10,7 @@ const makeMimePrefixFilter =
     if (file.mimetype.startsWith(allowedPrefix)) {
       cb(null, true);
     } else {
-      cb(new Error(rejectionMessage));
+      cb(new ValidationError(rejectionMessage));
     }
   };
 

@@ -1,8 +1,9 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { connectToDatabase } from './utils/db';
-import { errorHandler } from './middlewares/errorhandler';
+import { errorHandler, notFoundHandler } from './middlewares/errorhandler';
 import { songRouter } from './routes/song';
 import { artistRouter } from './routes/artist';
 import { albumRouter } from './routes/album';
@@ -12,6 +13,13 @@ import { DatabaseError } from './utils/errors';
 dotenv.config({ quiet: true });
 
 const app = express();
+
+// Do not advertise the framework, and stop browsers from guessing content types.
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
 
 const parseClientOrigins = (clientUrl?: string): string[] | true => {
   const origins = clientUrl
@@ -56,9 +64,11 @@ app.get('/healthz', (_req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
-// Every route below needs a live connection. This resolves instantly on a
-// warm serverless instance and connects on demand the first time it isn't.
-app.use(async (_req, _res, next) => {
+// API routes need a live connection. This resolves instantly on a warm
+// serverless instance and connects on demand the first time it isn't. It is
+// mounted per router (not globally) so unknown paths answer 404 without
+// touching the database.
+const ensureDatabase = async (_req: Request, _res: Response, next: NextFunction) => {
   try {
     await connectToDatabase();
     next();
@@ -68,12 +78,13 @@ app.use(async (_req, _res, next) => {
     console.error('[db] connection failed:', error);
     next(new DatabaseError('Failed to connect to the database'));
   }
-});
+};
 
-app.use('/api/songs', songRouter);
-app.use('/api/artists', artistRouter);
-app.use('/api/albums', albumRouter);
-app.use('/api/genres', genreRouter);
+app.use('/api/songs', ensureDatabase, songRouter);
+app.use('/api/artists', ensureDatabase, artistRouter);
+app.use('/api/albums', ensureDatabase, albumRouter);
+app.use('/api/genres', ensureDatabase, genreRouter);
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
