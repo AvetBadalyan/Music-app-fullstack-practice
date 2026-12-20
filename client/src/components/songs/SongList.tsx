@@ -67,7 +67,9 @@ const SongRow = ({
           className="index-play"
           onClick={handlePlayClick}
           title={playLabel}
-          aria-label={playLabel}
+          // The visible number has to be part of the name (WCAG 2.5.3), so
+          // voice control can say "click 3".
+          aria-label={`${index + 1}. ${playLabel}`}
         >
           <span className="index">{index + 1}</span>
           {isActive && (

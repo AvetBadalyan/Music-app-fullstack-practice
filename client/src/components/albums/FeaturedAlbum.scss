@@ -68,7 +68,7 @@
   &__title {
     font-size: var(--font-lg);
     font-weight: var(--weight-bold);
-    line-height: 1.15;
+    line-height: var(--leading-tight);
     margin-top: var(--space-2);
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
   }

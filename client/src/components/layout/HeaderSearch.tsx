@@ -50,8 +50,7 @@ const HeaderSearch = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
-  // Links the input to the dropdown so screen readers announce "has popup" and
-  // find results without having to leave the input.
+  // Lets screen readers jump from the input to the results panel.
   const dropdownId = `${inputId}-results`;
 
   // Wait until the visitor pauses typing before asking the server.
@@ -139,12 +138,10 @@ const HeaderSearch = () => {
         className="header-search__input"
         placeholder="Search…"
         aria-label="Search songs, artists, albums"
-        // Combobox: tells screen readers the input controls a results popup.
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={showDropdown}
-        aria-controls={dropdownId}
-        aria-autocomplete="list"
+        // Not a combobox: the results are plain links, reached with the arrow
+        // keys moving real focus, so there is no listbox/option contract to
+        // honour. aria-controls only points at the panel while it exists.
+        aria-controls={showDropdown ? dropdownId : undefined}
         autoComplete="off"
         spellCheck={false}
         value={query}
@@ -174,7 +171,7 @@ const HeaderSearch = () => {
           ref={dropdownRef}
           id={dropdownId}
           className="header-search__dropdown"
-          role="listbox"
+          role="group"
           aria-label="Search results"
           // Keep focus in the input while a result is clicked. Otherwise the
           // input loses focus first, the list closes, and the click is lost.

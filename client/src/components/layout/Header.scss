@@ -3,7 +3,7 @@
 .app-header {
   position: sticky; // the page scrolls, so the header pins itself to the top
   top: 0;
-  z-index: 95; // above the sidebar drawer and its backdrop
+  z-index: var(--z-header); // above the sidebar drawer and its backdrop
   display: flex;
   align-items: center;
   flex: 0 0 var(--header-height);
@@ -14,8 +14,8 @@
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
   transition:
-    background 200ms ease-out,
-    box-shadow 200ms ease-out;
+    background var(--transition),
+    box-shadow var(--transition);
 
   // After the page has scrolled, the header becomes frosted glass.
   &.is-scrolled {
@@ -52,7 +52,9 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    flex-shrink: 0;
+    // Shrinks (and ellipsizes) before the header overflows when text is enlarged.
+    flex-shrink: 1;
+    min-width: 0;
     gap: var(--space-2);
     min-height: var(--touch-target);
     color: var(--color-text);
@@ -61,7 +63,14 @@
     text-decoration: none;
 
     svg {
+      flex-shrink: 0; // the icon keeps its size; only the name shrinks
       color: var(--color-accent);
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     // An accent line grows out from the middle on hover.

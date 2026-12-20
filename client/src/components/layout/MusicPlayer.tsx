@@ -359,7 +359,7 @@ const MusicPlayer = () => {
                 strokeWidth={2.5}
                 fill="currentColor"
                 aria-hidden="true"
-                style={{ marginLeft: 2 }}
+                style={{ marginLeft: '0.2rem' }}
               />
             )}
           </button>

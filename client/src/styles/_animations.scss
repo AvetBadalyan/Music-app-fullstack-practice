@@ -18,6 +18,19 @@
   --glass-blur: 16px;
   --glass-bg: rgba(21, 18, 28, 0.85);
   --glass-border: rgba(255, 255, 255, 0.08);
+
+  // Layer stack — every z-index in the app comes from one of these tokens so
+  // the stacking order is visible in one place and impossible to accidentally
+  // duplicate. Values are intentional gaps so a new layer always fits in.
+  --z-sidebar-backdrop: 80;    /* scrim behind the mobile nav drawer  */
+  --z-sidebar: 90;             /* mobile nav drawer itself            */
+  --z-header: 95;              /* sticky header, above the sidebar    */
+  --z-player: 100;             /* sticky player bar, above the header */
+  --z-dropdown: 200;           /* header search results panel         */
+  --z-skip-link: 210;          /* keyboard-only skip link, above all page chrome */
+  --z-queue-backdrop: 890;     /* scrim behind the queue drawer       */
+  --z-queue-panel: 900;        /* queue drawer itself                 */
+  --z-modal: 1000;             /* confirmation dialogs and overlays   */
 }
 
 // -----------------------------------------------------------------------------

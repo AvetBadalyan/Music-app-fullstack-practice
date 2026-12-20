@@ -17,6 +17,7 @@
   align-items: center;
   display: inline-flex;
   gap: var(--space-2);
+  max-width: 100%;
 
   &__label {
     color: var(--color-text-muted);
@@ -39,6 +40,7 @@
     font-family: inherit;
     font-size: var(--input-font-size);
     min-height: var(--touch-target);
+    min-width: 0;
     // The right padding leaves room for the chevron.
     padding: var(--space-2) 3.2rem var(--space-2) var(--space-4);
     transition:
@@ -76,7 +78,7 @@
   cursor: pointer;
   display: inline-flex;
   font-size: var(--font-sm);
-  line-height: 1;
+  line-height: var(--leading-none);
   min-height: var(--touch-target);
   padding: var(--space-2) var(--space-4);
   transition:

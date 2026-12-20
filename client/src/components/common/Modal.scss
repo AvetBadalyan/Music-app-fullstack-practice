@@ -6,14 +6,14 @@
      this keeps the backdrop reaching the window edge and the panel centred on
      the true centre instead of sitting ~15px to the left. */
   width: 100vw;
-  z-index: 1000;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
   background: var(--color-scrim);
   backdrop-filter: blur(4px);
-  animation: modal-fade 0.18s ease-out;
+  animation: modal-fade var(--transition);
 }
 
 .modal-panel {
@@ -29,7 +29,7 @@
   box-shadow: var(--shadow-elevation);
   padding: var(--space-4);
   color: var(--color-text);
-  animation: modal-pop 0.18s ease-out;
+  animation: modal-pop var(--transition);
 
   // The panel takes programmatic focus on open (tabIndex -1); the dialog
   // surface itself is the visible cue, so no ring is needed.

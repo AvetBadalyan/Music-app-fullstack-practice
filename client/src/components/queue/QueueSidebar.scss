@@ -1,9 +1,6 @@
 // ── Variables ────────────────────────────────────────────────────────────────
 
 $sidebar-width: 32rem;
-$sidebar-z: 900;
-$backdrop-z: 890;
-$transition-duration: 300ms;
 $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
 // ── Backdrop ─────────────────────────────────────────────────────────────────
@@ -13,10 +10,10 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
   inset: 0;
   background: var(--color-scrim);
   backdrop-filter: blur(2px);
-  z-index: $backdrop-z;
+  z-index: var(--z-queue-backdrop);
   opacity: 0;
   pointer-events: none;
-  transition: opacity $transition-duration $transition-easing;
+  transition: opacity var(--duration-slow) $transition-easing;
 
   &--visible {
     opacity: 1;
@@ -33,7 +30,7 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
   bottom: 0;
   // Full width on a phone, a fixed-width panel on anything larger.
   width: min($sidebar-width, 100vw);
-  z-index: $sidebar-z;
+  z-index: var(--z-queue-panel);
 
   display: flex;
   flex-direction: column;
@@ -48,8 +45,8 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
   transform: translateX(100%);
   visibility: hidden;
   transition:
-    transform $transition-duration $transition-easing,
-    visibility 0s linear $transition-duration;
+    transform var(--duration-slow) $transition-easing,
+    visibility 0s linear var(--duration-slow);
 
   &--open {
     transform: translateX(0);
@@ -94,8 +91,8 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
   &__badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem var(--space-2);
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
     font-size: var(--font-xs);
     font-weight: var(--weight-bold);
@@ -160,7 +157,7 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
     scrollbar-color: var(--color-border) transparent;
 
     &::-webkit-scrollbar {
-      width: 4px;
+      width: 0.4rem;
     }
 
     &::-webkit-scrollbar-track {
@@ -181,7 +178,7 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: var(--space-1);
   }
 
   // ── Empty state ───────────────────────────────────────────────────────────
@@ -209,7 +206,7 @@ $transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
   &__empty-hint {
     font-size: var(--font-xs);
     color: var(--color-text-muted);
-    line-height: 1.6;
+    line-height: var(--leading-body);
     max-width: 22rem;
   }
 }

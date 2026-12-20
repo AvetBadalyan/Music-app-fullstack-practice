@@ -17,7 +17,7 @@
 .confirm-dialog__message {
   font-size: var(--font-sm);
   color: var(--color-text-muted);
-  line-height: 1.5;
+  line-height: var(--leading-body);
   margin: 0 0 var(--space-5);
   white-space: pre-line;
 }

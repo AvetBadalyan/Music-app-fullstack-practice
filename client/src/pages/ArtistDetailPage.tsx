@@ -112,6 +112,7 @@ const ArtistDetailPage = () => {
                 <button
                   type="button"
                   className="toolbar-toggle"
+                  aria-label="Add song"
                   onClick={() =>
                     navigate('/songs', { state: { createSong: true, artist } })
                   }

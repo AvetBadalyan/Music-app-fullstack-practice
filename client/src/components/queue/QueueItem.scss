@@ -53,7 +53,7 @@
   &__index {
     font-size: var(--font-xs);
     font-variant-numeric: tabular-nums;
-    line-height: 1;
+    line-height: var(--leading-none);
   }
 
   &__info {

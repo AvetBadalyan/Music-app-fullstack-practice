@@ -48,7 +48,7 @@
   &__name {
     font-size: var(--font-lg);
     font-weight: var(--weight-bold);
-    line-height: 1.2;
+    line-height: var(--leading-tight);
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -68,7 +68,7 @@
     color: var(--color-text-muted);
     display: -webkit-box;
     font-size: var(--font-sm);
-    line-height: 1.5;
+    line-height: var(--leading-body);
     overflow: hidden;
   }
 }

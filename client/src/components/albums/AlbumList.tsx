@@ -31,7 +31,7 @@ const AlbumCard = ({ album }: AlbumCardProps) => {
         {album.coverImage ? (
           <img
             src={album.coverImage}
-            alt={album.title}
+            alt="" // decorative: the title is the link text just below
             width="288"
             height="288"
             loading="lazy"

@@ -70,8 +70,14 @@
   --shadow-glow: 0 8px 22px rgba(148, 102, 238, 0.36); /* primary buttons, equalizer */
   --cover-glow-color: 268, 66%, 67%; /* HSL values without hsl() wrapper */
 
-  /* Transition */
+  /* Transition: one default, one for small hover/press feedback */
   --transition: 0.2s ease;
+  --duration-fast: 0.15s;
+
+  /* Line height: icons and badges, headings, running text */
+  --leading-none: 1;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
 
   /* Header height */
   --header-height: 6.4rem;
@@ -92,6 +98,8 @@
   /* Smallest tap target. Zero for a mouse; 44px on touch screens (see below).
      Buttons use it as `min-width` / `min-height`. */
   --touch-target: 0px;
+  /* Always-on 44px minimum for primary actions (WCAG 2.5.5 target size). */
+  --target-size: 4.4rem;
 
   /* Text size inside form fields. iOS Safari zooms the page in when a field
      under 16px gets focus, so touch screens use the body size (see below). */
@@ -137,7 +145,7 @@ body {
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
     Cantarell, sans-serif;
   font-size: var(--font-md); /* 16px default body text */
-  line-height: 1.5;
+  line-height: var(--leading-body);
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
@@ -150,7 +158,7 @@ a {
 
 button {
   font-family: inherit;
-  transition: transform 100ms ease-out;
+  transition: transform var(--duration-fast) ease-out;
 
   &:not(:disabled):active {
     transform: scale(0.95);
@@ -208,7 +216,7 @@ button {
   display: inline-flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 2px;
+  gap: 0.2rem;
   width: 1.4rem;
   height: 1.4rem;
 
@@ -305,7 +313,7 @@ button {
 input,
 textarea,
 select {
-  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  transition: border-color var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out;
 
   &:focus-visible {
     border-color: var(--color-accent);

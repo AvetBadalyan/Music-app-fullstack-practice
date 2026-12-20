@@ -32,9 +32,17 @@ const extractMessage = (payload: unknown): string => {
 
 export const rtkQueryErrorToast: Middleware = () => (next) => (action) => {
   if (isRejectedWithValue(action)) {
-    const actionMeta = (action as { meta?: { arg?: { type?: string } } }).meta;
+    const actionMeta = (
+      action as { meta?: { arg?: { type?: string; endpointName?: string } } }
+    ).meta;
+    const { type, endpointName = '' } = actionMeta?.arg ?? {};
+    const status = (action.payload as RtkErrorPayload | undefined)?.status;
+    // A detail page already renders its own "not found" state. Skipping the
+    // toast also avoids a false error right after deleting the record you are
+    // viewing: the delete refetches that record, which no longer exists.
+    const isDetailNotFound = status === 404 && endpointName.endsWith('ById');
     // Auto-toast only failed queries. Mutations already show inline form errors.
-    if (actionMeta?.arg?.type === 'query') {
+    if (type === 'query' && !isDetailNotFound) {
       toast.error(extractMessage(action.payload));
     }
   }

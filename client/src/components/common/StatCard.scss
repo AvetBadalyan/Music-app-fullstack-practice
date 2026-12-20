@@ -17,9 +17,9 @@
 
   &__value {
     color: var(--color-accent);
-    font-size: var(--font-lg);
+    font-size: var(--font-md); /* --font-lg (2.4rem) overflows at 320px; body size keeps every format legible */
     font-weight: var(--weight-bold);
-    line-height: 1.1;
+    line-height: var(--leading-tight);
   }
 
   &__label {

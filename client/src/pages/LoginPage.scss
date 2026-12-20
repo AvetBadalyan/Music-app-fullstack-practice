@@ -109,7 +109,9 @@
     font-size: var(--font-sm);
     font-weight: var(--weight-bold);
     justify-self: start;
-    padding: var(--space-3) var(--space-5);
+    /* 44px for this primary CTA on every device — not conditional on --touch-target. */
+    min-height: var(--target-size);
+    padding: 0 var(--space-5);
     transition: background var(--transition);
 
     @media (hover: hover) {

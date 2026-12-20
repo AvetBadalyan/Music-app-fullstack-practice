@@ -106,8 +106,9 @@
     font-weight: var(--weight-bold);
     font-size: var(--font-sm);
     justify-self: start;
-    min-height: var(--touch-target);
-    padding: var(--space-3) var(--space-5);
+    /* 44px primary action on all devices (not conditional on --touch-target). */
+    min-height: var(--target-size);
+    padding: 0 var(--space-5);
     transition: background var(--transition);
 
     @media (hover: hover) {
@@ -125,7 +126,7 @@
   .field-hint {
     color: var(--color-text-subtle);
     font-size: var(--font-xs);
-    margin-top: -2px;
+    margin-top: -0.2rem;
   }
 
   .selected-pill {

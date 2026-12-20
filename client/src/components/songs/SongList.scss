@@ -5,7 +5,7 @@
   background-position: 0 100%;
   background-repeat: no-repeat;
   background-size: 0% 1px;
-  padding-bottom: 2px;
+  padding-bottom: 0.2rem;
   transition:
     background-size var(--transition),
     color var(--transition);
@@ -49,9 +49,9 @@
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
-    margin-bottom: 2px;
+    margin-bottom: 0.2rem;
     border-radius: var(--radius-md);
-    transition: background 100ms ease-out;
+    transition: background var(--duration-fast) ease-out;
 
     &.song-header {
       padding-top: var(--space-1);
@@ -181,7 +181,7 @@
         width: auto;
         height: auto;
         opacity: 0;
-        transition: opacity 150ms ease-out;
+        transition: opacity var(--duration-fast) ease-out;
       }
 
       @media (hover: hover) {
@@ -225,7 +225,9 @@
         @include underline-link(var(--color-text));
         color: var(--color-text-muted);
         font-size: var(--font-xs);
-        margin-top: 2px;
+        // 24px tall hit area (WCAG 2.5.8): 18px of text plus padding
+        padding-block: 0.3rem;
+        margin-top: 0;
       }
     }
 
@@ -251,6 +253,11 @@
 
     .album-col a {
       @include underline-link(var(--color-text));
+      // 24px tall hit area (WCAG 2.5.8): 18px of text plus padding
+      display: inline-block;
+      max-width: 100%;
+      padding-block: 0.3rem;
+      vertical-align: top;
     }
 
     .genre-col a {
@@ -271,10 +278,10 @@
 
     .song-row__ripple {
       position: absolute;
-      width: 200px;
-      height: 200px;
-      margin-left: -100px;
-      margin-top: -100px;
+      width: 20rem;
+      height: 20rem;
+      margin-left: -10rem;
+      margin-top: -10rem;
       border-radius: 50%;
       background: var(--color-accent);
       pointer-events: none;
