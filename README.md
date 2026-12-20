@@ -848,6 +848,8 @@ Deleting a song also removes its audio file from Supabase Storage.
 
 This is a personal portfolio project demonstrating full-stack development skills: a typed REST API on Express + TypeORM + PostgreSQL with Supabase-backed media storage, paired with a modern React frontend using Redux Toolkit, RTK Query, and a custom global audio player.
 
+The backend was built feature by feature on separate branches, and each branch was merged into `main` after code review by Erik Khachatryan (resource manager, EPAM).
+
 ## License
 
 Released under the `ISC` license (see `package.json`).
