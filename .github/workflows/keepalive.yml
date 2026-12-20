@@ -1,0 +1,32 @@
+name: Keep Backend Alive
+
+# Supabase free-tier databases pause after 7 days of zero queries.
+# This workflow pings a data endpoint every 24 hours, which triggers the
+# database middleware and counts as activity — preventing the automatic pause.
+#
+# Why not /healthz?  That endpoint deliberately skips the DB so it still
+# responds when Supabase is down.  Any /api/* route works because the
+# database middleware runs before every route handler.
+
+on:
+  schedule:
+    # 09:17 UTC every day.  Offset from :00 to avoid GitHub's congested slots.
+    - cron: "17 9 * * *"
+  workflow_dispatch: # lets you trigger it manually from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Ping API (wakes Vercel function + queries Supabase)
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 25 \
+            --retry 3 \
+            --retry-delay 10 \
+            https://musicavet-api.vercel.app/api/genres
