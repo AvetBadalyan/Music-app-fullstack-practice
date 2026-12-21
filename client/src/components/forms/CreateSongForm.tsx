@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useGetAllAlbumsQuery } from '../../services/albumsApi';
 import { useGetAllGenresQuery } from '../../services/genresApi';
 import { useCreateSongMutation } from '../../services/songsApi';
+import { uploadSongAudio, deleteSongAudio } from '../../services/storageUpload';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import type { IAlbum, IArtistRef, IGenre } from '../../types/api';
 import Modal from '../common/Modal';
@@ -29,10 +30,13 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
   const [isCreateAlbumOpen, setIsCreateAlbumOpen] = useState(false);
   const [isCreateGenreOpen, setIsCreateGenreOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
-  const [createSong, { isLoading }] = useCreateSongMutation();
+  const [createSong, { isLoading: isCreating }] = useCreateSongMutation();
   const { data: genres } = useGetAllGenresQuery();
   const { data: albums } = useGetAllAlbumsQuery();
+
+  const isLoading = isUploading || isCreating;
 
   // A song belongs to one of its own artist's albums, so the select only
   // offers those once an artist is chosen.
@@ -110,11 +114,29 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
       return;
     }
 
+    // Upload audio file directly to Supabase Storage.
+    // This bypasses the serverless function payload limit (4.5MB on Vercel).
+    let uploadResult: { publicUrl: string; storagePath: string };
+    try {
+      setIsUploading(true);
+      uploadResult = await uploadSongAudio(audioFile, artist.name);
+    } catch (uploadError) {
+      setIsUploading(false);
+      setFeedback({
+        kind: 'error',
+        message: uploadError instanceof Error
+          ? uploadError.message
+          : 'Failed to upload audio file.',
+      });
+      return;
+    }
+    setIsUploading(false);
+
     try {
       const created = await createSong({
         title: title.trim(),
         artistId: artist.id,
-        audioFile,
+        audioUrl: uploadResult.publicUrl,
         duration,
         albumId: albumId || undefined,
         genreIds,
@@ -132,6 +154,8 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
         linkLabel: 'Open song',
       });
     } catch (error) {
+      // Song creation failed - clean up the uploaded file
+      await deleteSongAudio(uploadResult.storagePath);
       setFeedback({ kind: 'error', message: getErrorMessage(error) });
     }
   };
