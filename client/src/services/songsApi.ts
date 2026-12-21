@@ -14,18 +14,18 @@ export const songsApi = api.injectEndpoints({
   endpoints: (build) => ({
     getAllSongs: build.query<ISong[], void>({
       query: () => '/songs',
-      providesTags: ['Song'],
+      providesTags: [{ type: 'Song', id: 'LIST' }],
     }),
     getSongById: build.query<ISong, string>({
       query: (id) => `/songs/${id}`,
-      providesTags: ['Song'],
+      providesTags: (_result, _error, id) => [{ type: 'Song', id }],
     }),
     searchSongs: build.query<ISong[], string>({
       query: (title) => ({
         url: '/songs/search',
         params: { title },
       }),
-      providesTags: ['Song'],
+      providesTags: [{ type: 'Song', id: 'LIST' }],
     }),
     createSong: build.mutation<ISong, CreateSongPayload>({
       query: ({ title, artistId, audioUrl, duration, albumId, genreIds }) => ({
@@ -47,7 +47,7 @@ export const songsApi = api.injectEndpoints({
         url: `/songs/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Song', 'Album', 'Artist', 'Genre'],
+      invalidatesTags: [{ type: 'Song', id: 'LIST' }, 'Album', 'Artist', 'Genre'],
     }),
   }),
 });

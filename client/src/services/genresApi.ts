@@ -5,11 +5,11 @@ const genresApi = api.injectEndpoints({
   endpoints: (build) => ({
     getAllGenres: build.query<IGenre[], void>({
       query: () => '/genres',
-      providesTags: ['Genre'],
+      providesTags: [{ type: 'Genre', id: 'LIST' }],
     }),
     getGenreById: build.query<IGenre, string>({
       query: (id) => `/genres/${id}`,
-      providesTags: ['Genre'],
+      providesTags: (_result, _error, id) => [{ type: 'Genre', id }],
     }),
     createGenre: build.mutation<IGenre, { name: string }>({
       query: (body) => ({
@@ -26,7 +26,7 @@ const genresApi = api.injectEndpoints({
       }),
       // Removes genre + join-table rows; songs themselves are unaffected
       // but their genre lists change, so invalidate Song too.
-      invalidatesTags: ['Genre', 'Song'],
+      invalidatesTags: [{ type: 'Genre', id: 'LIST' }, 'Song'],
     }),
   }),
 });

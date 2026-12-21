@@ -11,18 +11,18 @@ export const artistsApi = api.injectEndpoints({
   endpoints: (build) => ({
     getAllArtists: build.query<IArtist[], void>({
       query: () => '/artists',
-      providesTags: ['Artist'],
+      providesTags: [{ type: 'Artist', id: 'LIST' }],
     }),
     getArtistById: build.query<IArtist, string>({
       query: (id) => `/artists/${id}`,
-      providesTags: ['Artist'],
+      providesTags: (_result, _error, id) => [{ type: 'Artist', id }],
     }),
     searchArtists: build.query<IArtist[], string>({
       query: (name) => ({
         url: '/artists/search',
         params: { name },
       }),
-      providesTags: ['Artist'],
+      providesTags: [{ type: 'Artist', id: 'LIST' }],
     }),
     createArtist: build.mutation<IArtist, CreateArtistPayload>({
       query: ({ name, bio, profilePicture }) => {
@@ -44,7 +44,7 @@ export const artistsApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       // Deleting an artist DB-cascades to their albums and songs.
-      invalidatesTags: ['Artist', 'Album', 'Song', 'Genre'],
+      invalidatesTags: [{ type: 'Artist', id: 'LIST' }, 'Album', 'Song', 'Genre'],
     }),
   }),
 });

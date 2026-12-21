@@ -12,11 +12,11 @@ export const albumsApi = api.injectEndpoints({
   endpoints: (build) => ({
     getAllAlbums: build.query<IAlbum[], void>({
       query: () => '/albums',
-      providesTags: ['Album'],
+      providesTags: [{ type: 'Album', id: 'LIST' }],
     }),
     getAlbumById: build.query<IAlbum, string>({
       query: (id) => `/albums/${id}`,
-      providesTags: ['Album'],
+      providesTags: (_result, _error, id) => [{ type: 'Album', id }],
     }),
     createAlbum: build.mutation<IAlbum, CreateAlbumPayload>({
       query: ({ title, artistId, releaseDate, coverImage }) => {
@@ -39,21 +39,21 @@ export const albumsApi = api.injectEndpoints({
         method: 'DELETE',
       }),
       // Deleting an album DB-cascades to its songs.
-      invalidatesTags: ['Album', 'Song', 'Artist', 'Genre'],
+      invalidatesTags: [{ type: 'Album', id: 'LIST' }, 'Song', 'Artist', 'Genre'],
     }),
     searchAlbums: build.query<IAlbum[], string>({
       query: (title) => ({
         url: '/albums/search',
         params: { title },
       }),
-      providesTags: ['Album'],
+      providesTags: [{ type: 'Album', id: 'LIST' }],
     }),
     getRecentAlbums: build.query<IAlbum[], void>({
       query: () => ({
         url: '/albums',
         params: { sort: 'releaseDate', order: 'desc' },
       }),
-      providesTags: ['Album'],
+      providesTags: [{ type: 'Album', id: 'LIST' }],
     }),
   }),
 });
