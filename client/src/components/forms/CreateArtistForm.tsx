@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useCreateArtistMutation } from '../../services/artistsApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
+import { UPLOAD_LIMITS, getFileSizeError } from '../../constants/uploadLimits';
 import type { IArtist } from '../../types/api';
 import FormFeedbackMessage from './FormFeedbackMessage';
 import {
@@ -23,11 +24,18 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
   const [bio, setBio] = useState('');
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [createArtist, { isLoading }] = useCreateArtistMutation();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(idleFeedback);
+
+    const sizeError = getFileSizeError(profilePicture, UPLOAD_LIMITS.imageBytes);
+    if (sizeError) {
+      setFeedback({ kind: 'error', message: sizeError });
+      return;
+    }
 
     try {
       const created = await createArtist({
@@ -39,6 +47,8 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
       setName('');
       setBio('');
       setProfilePicture(null);
+      // File inputs cannot be controlled by React, so clear this one directly.
+      if (fileInputRef.current) fileInputRef.current.value = '';
       setFeedback({
         kind: 'success',
         message: `Artist "${created.name}" created successfully.`,
@@ -77,6 +87,7 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
         <label>
           <span>Profile picture</span>
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={(event) =>

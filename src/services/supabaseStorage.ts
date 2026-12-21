@@ -1,8 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { StorageError } from '../utils/errors';
 import { requireEnv } from '../utils/env';
-import { buildStoragePath } from '../utils/storagePath';
-import type { StorageConfig, UploadFileInput } from '../types/supabase';
+import { buildStoragePath, buildUniqueStoragePath } from '../utils/storagePath';
+import type {
+  StorageConfig,
+  StoredFileInfo,
+  UploadFileInput,
+  UploadTarget,
+} from '../types/supabase';
 
 /**
  * Cache lifetime (seconds) for uploaded images. Covers and artist images are
@@ -77,6 +82,48 @@ class SupabaseStorage {
 
   uploadSongAudio(input: UploadFileInput): Promise<string> {
     return this.uploadToBucket(this.buckets.songs, input);
+  }
+
+  /**
+   * A one-time signed URL the browser uploads a song's audio to directly.
+   *
+   * Audio does not pass through the API because Vercel caps a function's
+   * request body at 4.5 MB, smaller than most MP3s.
+   */
+  async createSongUploadUrl(
+    artistName: string,
+    originalFileName: string,
+  ): Promise<UploadTarget> {
+    const storagePath = buildUniqueStoragePath(artistName, originalFileName);
+    const { data, error } = await this.client.storage
+      .from(this.buckets.songs)
+      .createSignedUploadUrl(storagePath);
+
+    if (error) {
+      throw new StorageError(`Failed to create upload URL: ${error.message}`);
+    }
+
+    return { bucket: this.buckets.songs, path: data.path, token: data.token };
+  }
+
+  /** Size and type of an uploaded song file, or null if nothing is stored there. */
+  async getSongFileInfo(storagePath: string): Promise<StoredFileInfo | null> {
+    const { data, error } = await this.client.storage
+      .from(this.buckets.songs)
+      .info(storagePath);
+
+    if (error) {
+      const status = (error as { status?: number }).status;
+      if (status === 400 || status === 404) return null;
+      throw new StorageError(`Failed to read file info: ${error.message}`);
+    }
+
+    return { size: data.size, contentType: data.contentType };
+  }
+
+  getSongPublicUrl(storagePath: string): string {
+    return this.client.storage.from(this.buckets.songs).getPublicUrl(storagePath)
+      .data.publicUrl;
   }
 
   uploadAlbumCover(input: UploadFileInput): Promise<string> {

@@ -1,7 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
 import { SongService } from '../services/song';
 import type { ISong } from '../types/song';
-import type { SearchSongDto, CreateSongDto } from '../dto/song.dto';
+import type {
+  SearchSongDto,
+  CreateSongDto,
+  CreateSongUploadUrlDto,
+} from '../dto/song.dto';
 
 export class SongController {
   private songService: SongService;
@@ -10,6 +14,20 @@ export class SongController {
     this.songService = new SongService();
   }
 
+  public createUploadUrl = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const uploadData = req.validatedData as CreateSongUploadUrlDto;
+      const uploadTarget = await this.songService.createUploadUrl(uploadData);
+      res.status(201).json(uploadTarget);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   public create = async (
     req: Request,
     res: Response,
@@ -17,44 +35,7 @@ export class SongController {
   ): Promise<void> => {
     try {
       const songData = req.validatedData as CreateSongDto;
-      const audioFile = req.file;
-
-      if (!audioFile) {
-        res.status(400).json({ error: 'Audio file is required' });
-        return;
-      }
-
-      let durationFromFile: number | undefined;
-
-      try {
-        // music-metadata is ESM-only; a dynamic import is the only way a
-        // CommonJS module (this project) can load it.
-        const { parseBuffer } = await import('music-metadata');
-        const metadata = await parseBuffer(audioFile.buffer, audioFile.mimetype);
-        const duration = metadata?.format?.duration;
-
-        if (!duration || duration < 1) {
-          res.status(400).json({
-            error: 'Extracted audio duration is invalid or missing.',
-          });
-          return;
-        }
-
-        durationFromFile = Math.round(duration);
-      } catch (parseError) {
-        console.error('Failed to parse audio file:', parseError);
-        res.status(400).json({
-          error:
-            'Failed to process audio file. It may be corrupted or unsupported.',
-        });
-        return;
-      }
-
-      const newSong: ISong = await this.songService.create(
-        songData,
-        audioFile,
-        durationFromFile,
-      );
+      const newSong: ISong = await this.songService.create(songData);
       res.status(201).json(newSong);
     } catch (error) {
       next(error);
