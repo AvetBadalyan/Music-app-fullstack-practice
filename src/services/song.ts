@@ -95,6 +95,7 @@ export class SongService {
         album: {
           id: true,
           title: true,
+          coverImage: true,
         },
         artist: {
           id: true,
@@ -125,6 +126,7 @@ export class SongService {
         album: {
           id: true,
           title: true,
+          coverImage: true,
         },
         artist: {
           id: true,
@@ -152,6 +154,7 @@ export class SongService {
         album: {
           id: true,
           title: true,
+          coverImage: true,
         },
         artist: {
           id: true,

@@ -64,6 +64,11 @@ export class AlbumService {
           title: true,
           duration: true,
           audioFile: true,
+          album: {
+            id: true,
+            title: true,
+            coverImage: true,
+          },
           artist: {
             id: true,
             name: true,
@@ -77,6 +82,7 @@ export class AlbumService {
       relations: {
         artist: true,
         songs: {
+          album: true,
           artist: true,
           genres: true,
         },

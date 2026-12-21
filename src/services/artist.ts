@@ -53,6 +53,7 @@ export class ArtistService {
           album: {
             id: true,
             title: true,
+            coverImage: true,
           },
           genres: {
             id: true,

@@ -8,6 +8,7 @@ export interface ISong {
   album?: {
     id: string;
     title: string;
+    coverImage?: string;
   };
   artist: {
     id: string;

@@ -44,6 +44,7 @@ export class GenreService {
           album: {
             id: true,
             title: true,
+            coverImage: true,
           },
         },
       },
