@@ -4,12 +4,11 @@ import { Song } from '../entities/Song';
 import { Artist } from '../entities/Artist';
 import { Album } from '../entities/Album';
 import { Genre } from '../entities/Genre';
-import { ConflictError, NotFoundError, ValidationError } from '../utils/errors';
-import { buildStorageFolder } from '../utils/storagePath';
+import { NotFoundError } from '../utils/errors';
 import { SupabaseStorage } from './supabaseStorage';
 import type { ISong } from '../types/song';
-import type { CreateSongDto, CreateSongUploadUrlDto } from '../dto/song.dto';
-import type { UploadTarget } from '../types/supabase';
+import type { CreateSongDto } from '../dto/song.dto';
+import type { Express } from 'express';
 
 export class SongService {
   private songRepository = AppDataSource.getRepository(Song);
@@ -18,48 +17,20 @@ export class SongService {
   private genreRepository = AppDataSource.getRepository(Genre);
   private supabaseStorage = new SupabaseStorage();
 
-  /**
-   * Step 1 of creating a song: a signed URL the browser uploads the audio to,
-   * inside the artist's folder in the songs bucket.
-   */
-  public async createUploadUrl(
-    uploadData: CreateSongUploadUrlDto,
-  ): Promise<UploadTarget> {
-    const artist = await this.findArtist(uploadData.artistId);
-
-    return this.supabaseStorage.createSongUploadUrl(
-      artist.name,
-      uploadData.fileName,
-    );
-  }
-
-  /**
-   * Step 2: save the song once its audio is in storage. If anything is
-   * rejected, the uploaded file is removed so it is not left orphaned.
-   */
-  public async create(songData: CreateSongDto): Promise<ISong> {
-    try {
-      return await this.saveUploadedSong(songData);
-    } catch (error) {
-      await this.discardUnusedUpload(songData.audioPath);
-      throw error;
-    }
-  }
-
-  private async findArtist(artistId: string): Promise<Artist> {
+  public async create(
+    songData: CreateSongDto,
+    audioFile: Express.Multer.File,
+    duration: number,
+  ): Promise<ISong> {
     const artist = await this.artistRepository.findOne({
-      where: { id: artistId },
+      where: { id: songData.artistId },
     });
 
     if (!artist) {
-      throw new NotFoundError(`Artist with ID ${artistId} not found`);
+      throw new NotFoundError(
+        `Artist with ID ${songData.artistId} not found`,
+      );
     }
-
-    return artist;
-  }
-
-  private async saveUploadedSong(songData: CreateSongDto): Promise<ISong> {
-    const artist = await this.findArtist(songData.artistId);
 
     let album: Album | undefined = undefined;
     if (songData.albumId) {
@@ -72,43 +43,31 @@ export class SongService {
           `Album with ID ${songData.albumId} not found`,
         );
       }
-
       album = foundAlbum;
     }
 
     let genres: Genre[] = [];
     if (songData.genreIds && songData.genreIds.length > 0) {
       genres = await this.genreRepository.findByIds(songData.genreIds);
-
       if (genres.length !== songData.genreIds.length) {
         throw new NotFoundError('One or more genres not found');
       }
     }
 
-    // The path must be one handed out for this artist by createUploadUrl.
-    const [folder] = songData.audioPath.split('/');
-    if (folder !== buildStorageFolder(artist.name)) {
-      throw new ValidationError('The audio file does not belong to this artist.');
-    }
+    // Only upload the file after all validations pass.
 
-    const fileInfo = await this.supabaseStorage.getSongFileInfo(
-      songData.audioPath,
-    );
-    if (!fileInfo) {
-      throw new ValidationError('The audio file was not uploaded. Please try again.');
-    }
-    if (!fileInfo.contentType?.startsWith('audio/')) {
-      throw new ValidationError('Only audio files are allowed!');
-    }
-
-    const audioUrl = this.supabaseStorage.getSongPublicUrl(songData.audioPath);
-    if (await this.songRepository.existsBy({ audioFile: audioUrl })) {
-      throw new ConflictError('This audio file is already used by another song.');
-    }
+    // Grouped by artist rather than by song title: a per-title folder would
+    // just repeat the file name, while this keeps an artist's tracks together.
+    const audioUrl = await this.supabaseStorage.uploadSongAudio({
+      fileBuffer: audioFile.buffer,
+      entityName: artist.name,
+      originalFileName: audioFile.originalname,
+      mimeType: audioFile.mimetype,
+    });
 
     const songCreateData: Partial<Song> = {
       title: songData.title,
-      duration: songData.duration,
+      duration,
       audioFile: audioUrl,
       artist,
       genres,
@@ -122,18 +81,6 @@ export class SongService {
     const savedSong = (await this.songRepository.save(song)) as Song;
 
     return this.getById(savedSong.id);
-  }
-
-  /** Remove an uploaded file that no song ended up using. Never fails the request. */
-  private async discardUnusedUpload(audioPath: string): Promise<void> {
-    try {
-      const audioUrl = this.supabaseStorage.getSongPublicUrl(audioPath);
-      if (await this.songRepository.existsBy({ audioFile: audioUrl })) return;
-
-      await this.supabaseStorage.deleteByPublicUrl(audioUrl);
-    } catch (cleanupError) {
-      console.error('Failed to remove unused audio upload:', cleanupError);
-    }
   }
 
   public async getById(id: string): Promise<ISong> {

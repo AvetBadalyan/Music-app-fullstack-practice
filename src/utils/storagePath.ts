@@ -1,4 +1,3 @@
-import { randomUUID } from 'crypto';
 import path from 'path';
 
 const sanitizeStorageName = (value: string, fallback: string): string => {
@@ -13,32 +12,18 @@ const sanitizeStorageName = (value: string, fallback: string): string => {
   return sanitizedValue || fallback;
 };
 
-/** The folder holding an entity's files, e.g. "Ray Charles" -> "ray-charles". */
-const buildStorageFolder = (entityName: string): string =>
-  sanitizeStorageName(entityName, 'entity');
-
 const buildStoragePath = (
   entityName: string,
   originalFileName: string,
-  suffix = '',
 ): string => {
   const extension = path.extname(originalFileName);
+  const folderName = sanitizeStorageName(entityName, 'entity');
   const fileName = sanitizeStorageName(
     path.basename(originalFileName, extension),
     'file',
   );
 
-  return `${buildStorageFolder(entityName)}/${fileName}${suffix}${extension}`;
+  return `${folderName}/${fileName}${extension}`;
 };
 
-/**
- * Like buildStoragePath, plus a short random suffix, so uploading a file with
- * the same name twice stores a second object instead of failing.
- */
-const buildUniqueStoragePath = (
-  entityName: string,
-  originalFileName: string,
-): string =>
-  buildStoragePath(entityName, originalFileName, `-${randomUUID().slice(0, 8)}`);
-
-export { buildStorageFolder, buildStoragePath, buildUniqueStoragePath };
+export { buildStoragePath };

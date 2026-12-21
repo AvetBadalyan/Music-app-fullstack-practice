@@ -2,27 +2,17 @@ import { Router } from 'express';
 import { SongController } from '../controllers/song';
 import { validateId } from '../middlewares/idValidator';
 import { validateRequest } from '../middlewares/validateRequest';
-import {
-  SearchSongDto,
-  CreateSongDto,
-  CreateSongUploadUrlDto,
-} from '../dto/song.dto';
+import { SearchSongDto, CreateSongDto } from '../dto/song.dto';
+import { validateAudioUpload } from '../middlewares/fileUpload';
 import { requireAdmin } from '../middlewares/requireAdmin';
 
 const router = Router();
 const songController = new SongController();
 
-// Creating a song takes two requests: the browser gets a signed URL, uploads
-// the audio straight to storage, then sends the song's details.
-router.post(
-  '/upload-url',
-  requireAdmin,
-  validateRequest(CreateSongUploadUrlDto),
-  songController.createUploadUrl,
-);
 router.post(
   '/',
   requireAdmin,
+  validateAudioUpload.single('audioFile'),
   validateRequest(CreateSongDto),
   songController.create,
 );

@@ -21,15 +21,3 @@ export type UploadFileInput = {
    */
   upsert?: boolean;
 };
-
-/** Where the browser uploads a file: a path in a bucket, and the signed token. */
-export type UploadTarget = {
-  bucket: string;
-  path: string;
-  token: string;
-};
-
-export type StoredFileInfo = {
-  size?: number;
-  contentType?: string;
-};

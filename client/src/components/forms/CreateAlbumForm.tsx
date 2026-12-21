@@ -1,7 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useCreateAlbumMutation } from '../../services/albumsApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
-import { UPLOAD_LIMITS, getFileSizeError } from '../../constants/uploadLimits';
 import type { IAlbum, IArtistRef } from '../../types/api';
 import ArtistPicker from './ArtistPicker';
 import FormFeedbackMessage from './FormFeedbackMessage';
@@ -29,7 +28,6 @@ const CreateAlbumForm = ({
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [artist, setArtist] = useState<IArtistRef | null>(initialArtist);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [createAlbum, { isLoading }] = useCreateAlbumMutation();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -44,12 +42,6 @@ const CreateAlbumForm = ({
       return;
     }
 
-    const sizeError = getFileSizeError(coverImage, UPLOAD_LIMITS.imageBytes);
-    if (sizeError) {
-      setFeedback({ kind: 'error', message: sizeError });
-      return;
-    }
-
     try {
       const created = await createAlbum({
         title: title.trim(),
@@ -61,8 +53,6 @@ const CreateAlbumForm = ({
       setTitle('');
       setReleaseDate('');
       setCoverImage(null);
-      // File inputs cannot be controlled by React, so clear this one directly.
-      if (fileInputRef.current) fileInputRef.current.value = '';
       setArtist(null);
       setFeedback({
         kind: 'success',
@@ -108,7 +98,6 @@ const CreateAlbumForm = ({
         <label>
           <span>Cover image</span>
           <input
-            ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={(event) => setCoverImage(event.target.files?.[0] ?? null)}

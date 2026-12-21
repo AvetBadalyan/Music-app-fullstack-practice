@@ -1,9 +1,8 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useGetAllAlbumsQuery } from '../../services/albumsApi';
 import { useGetAllGenresQuery } from '../../services/genresApi';
 import { useCreateSongMutation } from '../../services/songsApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
-import { UPLOAD_LIMITS, getFileSizeError } from '../../constants/uploadLimits';
 import type { IAlbum, IArtistRef, IGenre } from '../../types/api';
 import Modal from '../common/Modal';
 import ArtistPicker from './ArtistPicker';
@@ -28,7 +27,6 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
   const [genreIds, setGenreIds] = useState<string[]>([]);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isCreateAlbumOpen, setIsCreateAlbumOpen] = useState(false);
   const [isCreateGenreOpen, setIsCreateGenreOpen] = useState(false);
 
@@ -90,12 +88,6 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
       return;
     }
 
-    const sizeError = getFileSizeError(audioFile, UPLOAD_LIMITS.audioBytes);
-    if (sizeError) {
-      setFeedback({ kind: 'error', message: sizeError });
-      return;
-    }
-
     try {
       const created = await createSong({
         title: title.trim(),
@@ -110,8 +102,6 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
       setAlbumId('');
       setGenreIds([]);
       setAudioFile(null);
-      // File inputs cannot be controlled by React, so clear this one directly.
-      if (fileInputRef.current) fileInputRef.current.value = '';
       setFeedback({
         kind: 'success',
         message: `Song "${created.title}" created successfully.`,
@@ -197,7 +187,6 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
             Audio file <span className="required-mark">*</span>
           </span>
           <input
-            ref={fileInputRef}
             type="file"
             accept="audio/*"
             onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)}

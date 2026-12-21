@@ -74,7 +74,7 @@ A full-stack music library application with a global audio player, admin content
 
 | Layer | Technologies |
 |---|---|
-| **Backend** | Node.js, Express, TypeORM, PostgreSQL, Supabase Auth, Supabase Storage, Multer, class-validator, TypeScript |
+| **Backend** | Node.js, Express, TypeORM, PostgreSQL, Supabase Auth, Supabase Storage, Multer, music-metadata, class-validator, TypeScript |
 | **Frontend** | React 19, Vite, Redux Toolkit + RTK Query, React Router v7, Supabase Auth client, Sass, react-toastify, lucide-react, TypeScript |
 | **Tooling** | ESLint, nodemon, ts-node |
 
@@ -86,9 +86,10 @@ A full-stack music library application with a global audio player, admin content
 - REST API for songs, artists, albums, and genres (list, get by id, create, delete).
 - Request validation via class-validator DTOs and a `validateRequest` middleware.
 - UUID path-parameter validation middleware.
-- Song audio uploads straight from the browser to Supabase Storage through a signed upload URL, because Vercel caps a function's request body at 4.5 MB. The API checks the stored file exists, is audio and sits in that artist's folder before saving the song. Audio only, up to 50 MB.
-- Artist and album images go through the API via Multer (memory storage), images only, up to 4 MB.
-- The song's duration is read in the browser from the selected file and validated by the API (whole seconds, 1 s to 3 h).
+- File uploads via Multer (memory storage) with MIME filtering:
+  - Songs: audio only, up to 500 MB.
+  - Artists / Albums: images only, up to 10 MB.
+- Audio duration extracted automatically with `music-metadata` — never sent by the client.
 - Media files uploaded to Supabase Storage; public URLs persisted in PostgreSQL.
 - Supabase JWT verification for all write/delete routes (`requireAdmin` middleware).
 - Centralized typed error handler (`ValidationError`, `NotFoundError`, `DatabaseError`, etc.).
@@ -513,7 +514,7 @@ Notes:
 - The backend only serves the API under `/api/*`. There is no `GET /` route, so opening `http://localhost:3000/` directly in the browser returns `Cannot GET /` — this is expected. The user-facing home page lives on the frontend at `http://localhost:5173/`.
 - Search endpoints use query parameters.
 - Genre creation uses raw JSON.
-- Artist and album creation use `multipart/form-data` because they accept an image upload. Song creation is JSON: the audio is uploaded to storage first (see Create Song).
+- Artist, album and song creation use `multipart/form-data` because they accept file uploads (profile picture, cover image, audio file).
 - Create and delete routes require `Authorization: Bearer <supabase_access_token>` for the configured admin user.
 - Every `:id` path parameter must be a valid UUID v4; the `validateId` middleware rejects malformed ids with a 400 error.
 - All responses are JSON; errors follow a `{ "error": "..." }` shape via the central error handler.
@@ -522,8 +523,7 @@ Notes:
 
 Songs:
 
-- `POST   /api/songs/upload-url` — signed URL to upload a song's audio to (admin only)
-- `POST   /api/songs` — create from an uploaded audio file (JSON, admin only)
+- `POST   /api/songs` — create (multipart, admin only)
 - `GET    /api/songs` — list all
 - `GET    /api/songs/search` — search by title
 - `GET    /api/songs/:id` — get by id
@@ -557,7 +557,7 @@ Genres:
 
 - For `GET /:id` and `DELETE /:id` routes, the `id` path parameter must be a valid UUID v4.
 - `POST` and `DELETE` requests require an admin Supabase access token in the `Authorization` header.
-- For song creation, upload the audio first with `POST /api/songs/upload-url`, then send raw JSON.
+- For song creation, the request must be `multipart/form-data` because `audioFile` is required.
 - For artist creation, use `multipart/form-data` and attach `profilePicture` as a file (optional).
 - For album creation, use `multipart/form-data` and attach `coverImage` as a file (optional).
 - For genre creation, use raw JSON.
@@ -586,7 +586,7 @@ Required fields:
 Optional fields:
 
 - `bio`: string, max 1000 characters
-- `profilePicture`: file (image/\*, max 4 MB) — uploaded to Supabase Storage; the resulting public URL is stored in `profile_picture`.
+- `profilePicture`: file (image/\*, max 10 MB) — uploaded to Supabase Storage; the resulting public URL is stored in `profile_picture`.
 
 Postman form-data setup:
 
@@ -642,7 +642,7 @@ Required fields:
 Optional fields:
 
 - `releaseDate`: ISO date string, for example `2024-01-15`
-- `coverImage`: file (image/\*, max 4 MB) — uploaded to Supabase Storage; the resulting public URL is stored in `cover_image`.
+- `coverImage`: file (image/\*, max 10 MB) — uploaded to Supabase Storage; the resulting public URL is stored in `cover_image`.
 
 Postman form-data setup:
 
@@ -714,59 +714,46 @@ Example body:
 
 #### Create Song
 
-Creating a song takes three steps, because the audio file is uploaded straight to Supabase Storage rather than through the API (Vercel rejects request bodies over 4.5 MB).
-
-**1. Get an upload URL**
-
-- Method: `POST`
-- URL: `http://localhost:3000/api/songs/upload-url`
-- Body type: `raw` JSON
-
-```json
-{
-  "artistId": "efb7647b-8450-4e27-b6d6-60c12e7f3560",
-  "fileName": "my-song.mp3",
-  "contentType": "audio/mpeg",
-  "fileSize": 4709482
-}
-```
-
-- `contentType` must start with `audio/`; `fileSize` is in bytes, max 50 MB.
-- Response: `{ "bucket": "songs", "path": "artist-name/my-song-1a2b3c4d.mp3", "token": "..." }`. The path sits in the artist's folder and gets a random suffix, so the same file name can be uploaded twice.
-
-**2. Upload the file**
-
-Upload the file to that path with the token, e.g. with supabase-js:
-`supabase.storage.from(bucket).uploadToSignedUrl(path, token, file, { contentType })`.
-
-**3. Create the song**
-
 - Method: `POST`
 - URL: `http://localhost:3000/api/songs`
-- Body type: `raw` JSON
+- Body type: `form-data`
 
 Required fields:
+
 - `title`: string, max 100 characters
 - `artistId`: UUID
-- `audioPath`: the `path` from step 1
-- `duration`: whole seconds, 1 to 10800 (the web client reads it from the file in the browser)
+- `audioFile`: file
 
 Optional fields:
+
 - `albumId`: UUID
 - `genreIds`: array of UUIDs
 
-```json
-{
-  "title": "My Song",
-  "artistId": "efb7647b-8450-4e27-b6d6-60c12e7f3560",
-  "albumId": "eba44568-4b4f-404c-8bf4-56fcc520df84",
-  "genreIds": ["11111111-1111-1111-1111-111111111111"],
-  "audioPath": "artist-name/my-song-1a2b3c4d.mp3",
-  "duration": 262
-}
+Postman form-data setup:
+
+- key `title` -> Text
+- key `artistId` -> Text
+- key `albumId` -> Text, optional
+- key `genreIds` -> Text, optional, repeat the same key for multiple genre ids
+- key `audioFile` -> File
+
+Example form-data values:
+
+```text
+title: My Song
+artistId: efb7647b-8450-4e27-b6d6-60c12e7f3560
+albumId: eba44568-4b4f-404c-8bf4-56fcc520df84
+genreIds: 11111111-1111-1111-1111-111111111111
+genreIds: 22222222-2222-2222-2222-222222222222
+audioFile: [select a file in Postman]
 ```
 
-The API rejects the request if the file is not in storage, is not audio, belongs to another artist's folder, or is already used by another song. When it rejects a request, it deletes the uploaded file so nothing is left orphaned.
+Important:
+
+- `title` is required.
+- `artistId` is required.
+- `audioFile` is required because the backend extracts the duration from the uploaded file.
+- `duration` is not sent by the client. It is calculated from the uploaded audio file.
 
 #### Get All Songs
 
