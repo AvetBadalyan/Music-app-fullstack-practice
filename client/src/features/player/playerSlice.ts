@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ISong } from '../../types/api';
 
-export type RepeatMode = 'off' | 'all' | 'one';
+type RepeatMode = 'off' | 'all' | 'one';
 
 interface PlayerState {
   currentSong: ISong | null;

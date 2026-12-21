@@ -7,7 +7,7 @@ import {
 } from '../services/albumsApi';
 import { useAppSelector } from '../app/hooks';
 import { useDeleteWithConfirm } from '../hooks/useDeleteWithConfirm';
-import { useHeroGradient } from '../hooks/useHeroGradient';
+import { useImageColor } from '../hooks/useImageColor';
 import { formatTotalDuration } from '../utils/formatTotalDuration';
 import { getReleaseYear } from '../utils/getReleaseYear';
 import { pluralize } from '../utils/pluralize';
@@ -40,7 +40,7 @@ const AlbumDetailPage = () => {
   const { isConfirmOpen, openConfirm, closeConfirm, confirmDelete } =
     useDeleteWithConfirm({ deleteEntity: deleteAlbum, redirectTo: '/albums' });
 
-  const heroStyle = useHeroGradient(album?.coverImage);
+  const { heroStyle } = useImageColor(album?.coverImage);
 
   if (isLoading) {
     return (

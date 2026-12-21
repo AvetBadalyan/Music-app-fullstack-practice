@@ -1,7 +1,7 @@
 import { api } from './api';
 import type { ISong } from '../types/api';
 
-export interface CreateSongPayload {
+interface CreateSongPayload {
   title: string;
   artistId: string;
   audioFile: File;

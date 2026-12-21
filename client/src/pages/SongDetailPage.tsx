@@ -7,7 +7,7 @@ import {
 } from '../services/songsApi';
 import { useAppSelector } from '../app/hooks';
 import { useDeleteWithConfirm } from '../hooks/useDeleteWithConfirm';
-import { useHeroGradient } from '../hooks/useHeroGradient';
+import { useImageColor } from '../hooks/useImageColor';
 import { formatDuration } from '../utils/formatDuration';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import DeleteButton from '../components/common/DeleteButton';
@@ -36,7 +36,7 @@ const SongDetailPage = () => {
 
   // ISong.album is IAlbumRef which already includes coverImage — no extra fetch needed.
   const coverImage = song?.album?.coverImage;
-  const heroStyle = useHeroGradient(coverImage);
+  const { heroStyle } = useImageColor(coverImage);
 
   if (isLoading) {
     return (

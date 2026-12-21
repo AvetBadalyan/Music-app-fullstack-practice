@@ -38,7 +38,7 @@ import {
   closeQueueSidebar,
   toggleQueueSidebar,
 } from '../../features/ui/uiSlice';
-import { useColorExtract } from '../../hooks/useColorExtract';
+import { useImageColor } from '../../hooks/useImageColor';
 import { formatDuration } from '../../utils/formatDuration';
 import './MusicPlayer.scss';
 
@@ -92,7 +92,7 @@ const MusicPlayer = () => {
   } = useAppSelector((state) => state.player);
   const dispatch = useAppDispatch();
 
-  const { dominantColor } = useColorExtract(currentSong?.album?.coverImage);
+  const { hsl } = useImageColor(currentSong?.album?.coverImage);
 
   // Play/pause sync. A song with no audio file, or one the browser can't
   // load, can't actually play - fall back to paused rather than leaving the
@@ -272,10 +272,10 @@ const MusicPlayer = () => {
 
   return (
     <div
-      className={`music-player${isPlaying && dominantColor ? ' music-player--has-glow' : ''}`}
+      className={`music-player${isPlaying && hsl ? ' music-player--has-glow' : ''}`}
       style={
-        dominantColor
-          ? ({ '--cover-glow-color': dominantColor } as CSSProperties)
+        hsl
+          ? ({ '--cover-glow-color': hsl } as CSSProperties)
           : undefined
       }
     >

@@ -7,7 +7,7 @@ import {
 } from '../services/artistsApi';
 import { useAppSelector } from '../app/hooks';
 import { useDeleteWithConfirm } from '../hooks/useDeleteWithConfirm';
-import { useHeroGradient } from '../hooks/useHeroGradient';
+import { useImageColor } from '../hooks/useImageColor';
 import { formatTotalDuration } from '../utils/formatTotalDuration';
 import { pluralize } from '../utils/pluralize';
 import AlbumList from '../components/albums/AlbumList';
@@ -41,7 +41,7 @@ const ArtistDetailPage = () => {
   const { isConfirmOpen, openConfirm, closeConfirm, confirmDelete } =
     useDeleteWithConfirm({ deleteEntity: deleteArtist, redirectTo: '/artists' });
 
-  const heroStyle = useHeroGradient(artist?.profilePicture);
+  const { heroStyle } = useImageColor(artist?.profilePicture);
 
   if (isLoading) {
     return (

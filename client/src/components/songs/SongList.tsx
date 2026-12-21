@@ -5,7 +5,6 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { playSong, togglePlay } from '../../features/player/playerSlice';
 import { formatDuration } from '../../utils/formatDuration';
 import EmptyState from '../common/EmptyState';
-import useRipple from '../../hooks/useRipple';
 import type { ISong } from '../../types/api';
 import './SongList.scss';
 
@@ -37,7 +36,6 @@ const SongRow = ({
   hideGenreColumn,
 }: SongRowProps) => {
   const dispatch = useAppDispatch();
-  const { ripples, addRipple } = useRipple();
 
   const isActivePlaying = isActive && isPlaying;
   const playLabel = isActivePlaying
@@ -51,16 +49,8 @@ const SongRow = ({
   return (
     <div
       className={`song-row${isActive ? ' is-active' : ''}`}
-      onClick={addRipple}
       role="row"
     >
-      {ripples.map((r) => (
-        <span
-          key={r.key}
-          className="song-row__ripple"
-          style={{ left: r.x, top: r.y }}
-        />
-      ))}
       <div role="cell">
         <button
           type="button"

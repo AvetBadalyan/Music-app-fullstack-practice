@@ -12,9 +12,6 @@ const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
-    openQueueSidebar(state) {
-      state.isQueueSidebarOpen = true;
-    },
     closeQueueSidebar(state) {
       state.isQueueSidebarOpen = false;
     },
@@ -25,7 +22,6 @@ const uiSlice = createSlice({
 });
 
 export const {
-  openQueueSidebar,
   closeQueueSidebar,
   toggleQueueSidebar,
 } = uiSlice.actions;

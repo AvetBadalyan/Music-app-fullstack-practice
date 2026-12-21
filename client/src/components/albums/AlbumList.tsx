@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { Music } from 'lucide-react';
-import { useColorExtract } from '../../hooks/useColorExtract';
+import { useImageColor } from '../../hooks/useImageColor';
 import type { IAlbum } from '../../types/api';
 import './AlbumList.scss';
 
@@ -15,15 +15,15 @@ interface AlbumCardProps {
 
 /** Individual album card with per-card cover glow color extraction */
 const AlbumCard = ({ album }: AlbumCardProps) => {
-  const { dominantColor } = useColorExtract(album.coverImage);
+  const { hsl } = useImageColor(album.coverImage);
 
   return (
     <Link
       to={`/albums/${album.id}`}
       className="album-card"
       style={
-        dominantColor
-          ? ({ '--cover-glow-color': dominantColor } as CSSProperties)
+        hsl
+          ? ({ '--cover-glow-color': hsl } as CSSProperties)
           : undefined
       }
     >

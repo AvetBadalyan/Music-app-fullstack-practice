@@ -1,7 +1,7 @@
 import { api } from './api';
 import type { IGenre } from '../types/api';
 
-export const genresApi = api.injectEndpoints({
+const genresApi = api.injectEndpoints({
   endpoints: (build) => ({
     getAllGenres: build.query<IGenre[], void>({
       query: () => '/genres',

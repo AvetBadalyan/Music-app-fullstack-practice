@@ -276,16 +276,5 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .song-row__ripple {
-      position: absolute;
-      width: 20rem;
-      height: 20rem;
-      margin-left: -10rem;
-      margin-top: -10rem;
-      border-radius: 50%;
-      background: var(--color-accent);
-      pointer-events: none;
-      animation: ripple-expand 400ms ease-out forwards;
-    }
   }
 }
