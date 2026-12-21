@@ -7,7 +7,6 @@ import {
   IsArray,
   IsInt,
   Min,
-  IsUrl,
 } from 'class-validator';
 import { ToArray } from '../utils/transforms';
 
@@ -31,10 +30,6 @@ export class CreateSongDto {
   @IsInt()
   @Min(1)
   duration: number;
-
-  @IsUrl()
-  @IsNotEmpty()
-  audioUrl: string;
 
   @IsUUID()
   @IsOptional()

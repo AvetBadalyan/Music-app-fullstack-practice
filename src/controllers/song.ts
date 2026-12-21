@@ -17,8 +17,18 @@ export class SongController {
   ): Promise<void> => {
     try {
       const songData = req.validatedData as CreateSongDto;
+      const audioFile = req.file;
 
-      const newSong: ISong = await this.songService.create(songData);
+      if (!audioFile) {
+        res.status(400).json({ error: 'Audio file is required' });
+        return;
+      }
+
+      const newSong: ISong = await this.songService.create(
+        songData,
+        audioFile,
+        songData.duration,
+      );
       res.status(201).json(newSong);
     } catch (error) {
       next(error);

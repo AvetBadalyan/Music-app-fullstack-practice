@@ -4,11 +4,11 @@ import { Song } from '../entities/Song';
 import { Artist } from '../entities/Artist';
 import { Album } from '../entities/Album';
 import { Genre } from '../entities/Genre';
-import { NotFoundError, ValidationError } from '../utils/errors';
+import { NotFoundError } from '../utils/errors';
 import { SupabaseStorage } from './supabaseStorage';
 import type { ISong } from '../types/song';
 import type { CreateSongDto } from '../dto/song.dto';
-import { requireEnv } from '../utils/env';
+import type { Express } from 'express';
 
 export class SongService {
   private songRepository = AppDataSource.getRepository(Song);
@@ -17,7 +17,11 @@ export class SongService {
   private genreRepository = AppDataSource.getRepository(Genre);
   private supabaseStorage = new SupabaseStorage();
 
-  public async create(songData: CreateSongDto): Promise<ISong> {
+  public async create(
+    songData: CreateSongDto,
+    audioFile: Express.Multer.File,
+    duration: number,
+  ): Promise<ISong> {
     const artist = await this.artistRepository.findOne({
       where: { id: songData.artistId },
     });
@@ -50,18 +54,21 @@ export class SongService {
       }
     }
 
-    // The audio file is uploaded directly to Supabase Storage from the browser,
-    // bypassing Vercel's 4.5 MB body limit. We receive the public URL in the DTO.
-    // Validate it comes from our own bucket so a bad URL cannot be saved.
-    const expectedPrefix = `${requireEnv('SUPABASE_URL')}/storage/v1/object/public/${requireEnv('SUPABASE_SONGS_BUCKET')}/`;
-    if (!songData.audioUrl.startsWith(expectedPrefix)) {
-      throw new ValidationError('Audio file must be uploaded to the app storage before creating a song.');
-    }
+    // Only upload the file after all validations pass.
+
+    // Grouped by artist rather than by song title: a per-title folder would
+    // just repeat the file name, while this keeps an artist's tracks together.
+    const audioUrl = await this.supabaseStorage.uploadSongAudio({
+      fileBuffer: audioFile.buffer,
+      entityName: artist.name,
+      originalFileName: audioFile.originalname,
+      mimeType: audioFile.mimetype,
+    });
 
     const songCreateData: Partial<Song> = {
       title: songData.title,
-      duration: songData.duration,
-      audioFile: songData.audioUrl,
+      duration,
+      audioFile: audioUrl,
       artist,
       genres,
     };
