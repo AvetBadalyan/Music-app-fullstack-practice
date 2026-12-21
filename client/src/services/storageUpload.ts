@@ -3,13 +3,16 @@ import { supabase } from './supabaseClient';
 // Must match SUPABASE_SONGS_BUCKET on the server (the API checks the URL against it).
 const SONGS_BUCKET = 'Songs';
 
-// Lowercase, ASCII-only, dash-separated, so the result is safe in a storage path.
-const slugify = (value: string, fallback: string): string =>
+// Same rules as sanitizeStorageName in src/utils/storagePath.ts (the client
+// cannot import from the server), so one name gives the same path on both sides.
+const sanitizeStorageName = (value: string, fallback: string): string =>
   value
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
+    // eslint-disable-next-line no-control-regex -- same pattern as the server
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^a-z0-9']+/g, '-')
     .replace(/^-+|-+$/g, '') || fallback;
 
 export interface UploadResult {
@@ -31,10 +34,10 @@ export const uploadSongAudio = async (
   const dot = file.name.lastIndexOf('.');
   const baseName = dot >= 0 ? file.name.slice(0, dot) : file.name;
   // Keep only a plain extension such as ".mp3"; anything odd is dropped.
-  const rawExtension = dot >= 0 ? file.name.slice(dot).toLowerCase() : '';
-  const extension = /^\.[a-z0-9]{1,5}$/.test(rawExtension) ? rawExtension : '';
+  const rawExtension = dot >= 0 ? file.name.slice(dot) : '';
+  const extension = /^\.[a-z0-9]{1,5}$/i.test(rawExtension) ? rawExtension : '';
 
-  const storagePath = `${slugify(artistName, 'artist')}/${crypto.randomUUID()}-${slugify(baseName, 'song')}${extension}`;
+  const storagePath = `${sanitizeStorageName(artistName, 'entity')}/${crypto.randomUUID()}-${sanitizeStorageName(baseName, 'file')}${extension}`;
 
   const { error } = await supabase.storage
     .from(SONGS_BUCKET)
