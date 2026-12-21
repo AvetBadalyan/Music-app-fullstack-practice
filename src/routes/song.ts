@@ -3,7 +3,6 @@ import { SongController } from '../controllers/song';
 import { validateId } from '../middlewares/idValidator';
 import { validateRequest } from '../middlewares/validateRequest';
 import { SearchSongDto, CreateSongDto } from '../dto/song.dto';
-import { validateAudioUpload } from '../middlewares/fileUpload';
 import { requireAdmin } from '../middlewares/requireAdmin';
 
 const router = Router();
@@ -12,7 +11,6 @@ const songController = new SongController();
 router.post(
   '/',
   requireAdmin,
-  validateAudioUpload.single('audioFile'),
   validateRequest(CreateSongDto),
   songController.create,
 );

@@ -14,14 +14,6 @@ const makeMimePrefixFilter =
     }
   };
 
-export const validateAudioUpload = multer({
-  storage: memoryStorage,
-  fileFilter: makeMimePrefixFilter('audio/', 'Only audio files are allowed!'),
-  limits: {
-    fileSize: 500 * 1024 * 1024, // 500MB
-  },
-});
-
 export const validateImageUpload = multer({
   storage: memoryStorage,
   fileFilter: makeMimePrefixFilter('image/', 'Only image files are allowed!'),
