@@ -5,6 +5,8 @@ import {
   IsOptional,
   IsUUID,
   IsArray,
+  IsInt,
+  Min,
 } from 'class-validator';
 import { ToArray } from '../utils/transforms';
 
@@ -24,6 +26,10 @@ export class CreateSongDto {
   @IsUUID()
   @IsNotEmpty()
   artistId: string;
+
+  @IsInt()
+  @Min(1)
+  duration: number;
 
   @IsUUID()
   @IsOptional()

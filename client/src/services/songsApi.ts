@@ -5,6 +5,7 @@ interface CreateSongPayload {
   title: string;
   artistId: string;
   audioFile: File;
+  duration: number;
   albumId?: string;
   genreIds?: string[];
 }
@@ -27,10 +28,11 @@ export const songsApi = api.injectEndpoints({
       providesTags: ['Song'],
     }),
     createSong: build.mutation<ISong, CreateSongPayload>({
-      query: ({ title, artistId, audioFile, albumId, genreIds }) => {
+      query: ({ title, artistId, audioFile, duration, albumId, genreIds }) => {
         const formData = new FormData();
         formData.append('title', title);
         formData.append('artistId', artistId);
+        formData.append('duration', String(duration));
         if (albumId) formData.append('albumId', albumId);
         genreIds?.forEach((id) => formData.append('genreIds', id));
         formData.append('audioFile', audioFile);

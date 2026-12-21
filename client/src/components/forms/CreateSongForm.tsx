@@ -88,11 +88,34 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
       return;
     }
 
+    // Read duration in the browser so the server doesn't need to parse the file.
+    let duration: number;
+    try {
+      const url = URL.createObjectURL(audioFile);
+      duration = await new Promise<number>((resolve, reject) => {
+        const audio = new Audio(url);
+        audio.addEventListener('loadedmetadata', () => {
+          URL.revokeObjectURL(url);
+          const secs = Math.round(audio.duration);
+          if (secs >= 1) resolve(secs);
+          else reject(new Error('Could not read audio duration.'));
+        });
+        audio.addEventListener('error', () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not read audio duration.'));
+        });
+      });
+    } catch {
+      setFeedback({ kind: 'error', message: 'Could not read audio duration. Make sure the file is a valid audio file.' });
+      return;
+    }
+
     try {
       const created = await createSong({
         title: title.trim(),
         artistId: artist.id,
         audioFile,
+        duration,
         albumId: albumId || undefined,
         genreIds,
       }).unwrap();

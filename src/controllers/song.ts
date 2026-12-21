@@ -24,36 +24,10 @@ export class SongController {
         return;
       }
 
-      let durationFromFile: number | undefined;
-
-      try {
-        // music-metadata is ESM-only; a dynamic import is the only way a
-        // CommonJS module (this project) can load it.
-        const { parseBuffer } = await import('music-metadata');
-        const metadata = await parseBuffer(audioFile.buffer, audioFile.mimetype);
-        const duration = metadata?.format?.duration;
-
-        if (!duration || duration < 1) {
-          res.status(400).json({
-            error: 'Extracted audio duration is invalid or missing.',
-          });
-          return;
-        }
-
-        durationFromFile = Math.round(duration);
-      } catch (parseError) {
-        console.error('Failed to parse audio file:', parseError);
-        res.status(400).json({
-          error:
-            'Failed to process audio file. It may be corrupted or unsupported.',
-        });
-        return;
-      }
-
       const newSong: ISong = await this.songService.create(
         songData,
         audioFile,
-        durationFromFile,
+        songData.duration,
       );
       res.status(201).json(newSong);
     } catch (error) {
