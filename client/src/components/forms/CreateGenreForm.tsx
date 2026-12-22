@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useCreateGenreMutation } from '../../services/genresApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import type { IGenre } from '../../types/api';
@@ -22,7 +22,7 @@ const CreateGenreForm = ({ onCreated }: CreateGenreFormProps) => {
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
   const [createGenre, { isLoading }] = useCreateGenreMutation();
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(idleFeedback);
 
