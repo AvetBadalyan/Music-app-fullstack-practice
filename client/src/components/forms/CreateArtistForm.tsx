@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useCreateArtistMutation } from '../../services/artistsApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import type { IArtist } from '../../types/api';
@@ -22,10 +22,11 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const profilePictureRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
   const [createArtist, { isLoading }] = useCreateArtistMutation();
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(idleFeedback);
 
@@ -39,6 +40,7 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
       setName('');
       setBio('');
       setProfilePicture(null);
+      if (profilePictureRef.current) profilePictureRef.current.value = '';
       setFeedback({
         kind: 'success',
         message: `Artist "${created.name}" created successfully.`,
@@ -79,6 +81,7 @@ const CreateArtistForm = ({ onCreated }: CreateArtistFormProps) => {
           <input
             type="file"
             accept="image/*"
+            ref={profilePictureRef}
             onChange={(event) =>
               setProfilePicture(event.target.files?.[0] ?? null)
             }

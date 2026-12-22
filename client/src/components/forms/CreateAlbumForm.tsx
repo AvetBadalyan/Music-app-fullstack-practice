@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { useCreateAlbumMutation } from '../../services/albumsApi';
 import { FIELD_LIMITS } from '../../constants/fieldLimits';
 import type { IAlbum, IArtistRef } from '../../types/api';
@@ -26,11 +26,12 @@ const CreateAlbumForm = ({
   const [title, setTitle] = useState('');
   const [releaseDate, setReleaseDate] = useState('');
   const [coverImage, setCoverImage] = useState<File | null>(null);
+  const coverImageRef = useRef<HTMLInputElement>(null);
   const [artist, setArtist] = useState<IArtistRef | null>(initialArtist);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
   const [createAlbum, { isLoading }] = useCreateAlbumMutation();
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(idleFeedback);
 
@@ -53,6 +54,7 @@ const CreateAlbumForm = ({
       setTitle('');
       setReleaseDate('');
       setCoverImage(null);
+      if (coverImageRef.current) coverImageRef.current.value = '';
       setArtist(null);
       setFeedback({
         kind: 'success',
@@ -100,6 +102,7 @@ const CreateAlbumForm = ({
           <input
             type="file"
             accept="image/*"
+            ref={coverImageRef}
             onChange={(event) => setCoverImage(event.target.files?.[0] ?? null)}
           />
         </label>

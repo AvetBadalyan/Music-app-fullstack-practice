@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type SubmitEvent } from 'react';
 import { useGetAllAlbumsQuery } from '../../services/albumsApi';
 import { useGetAllGenresQuery } from '../../services/genresApi';
 import { useCreateSongMutation } from '../../services/songsApi';
@@ -27,6 +27,7 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
   const [albumId, setAlbumId] = useState('');
   const [genreIds, setGenreIds] = useState<string[]>([]);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const audioFileRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState<FormFeedback>(idleFeedback);
   const [isCreateAlbumOpen, setIsCreateAlbumOpen] = useState(false);
   const [isCreateGenreOpen, setIsCreateGenreOpen] = useState(false);
@@ -72,7 +73,7 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
     setGenreIds((current) => [...current, genre.id]);
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback(idleFeedback);
 
@@ -147,6 +148,7 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
       setAlbumId('');
       setGenreIds([]);
       setAudioFile(null);
+      if (audioFileRef.current) audioFileRef.current.value = '';
       setFeedback({
         kind: 'success',
         message: `Song "${created.title}" created successfully.`,
@@ -236,6 +238,7 @@ const CreateSongForm = ({ initialArtist = null }: CreateSongFormProps) => {
           <input
             type="file"
             accept="audio/*"
+            ref={audioFileRef}
             onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)}
             required
           />
